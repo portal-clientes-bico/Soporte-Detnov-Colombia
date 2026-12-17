@@ -18,6 +18,7 @@ export async function POST(request: Request) {
       id,
       marcaId,
       ...campos,
+      tipo: campos.tipo ?? "GENERAL",
       respondedor: null,
       respuesta: null,
       mensajes: [],

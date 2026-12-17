@@ -3,6 +3,7 @@ import { leerDb } from "@/lib/db";
 import { leerTextoDocumento } from "@/lib/extraccion-texto";
 import { leerEmbeddingsDocumento } from "@/lib/embeddings";
 import { mensajesDe } from "@/lib/hilo";
+import { tipoDePregunta } from "@/lib/tipos";
 import { diasEntre } from "@/lib/garantias";
 import { GARANTIA_ESTADOS_ABIERTOS } from "@/lib/tipos";
 import type {
@@ -25,6 +26,7 @@ import type {
   SoporteInstructivoTipo,
   SoportePreguntaEstado,
   SoportePreguntaPrioridad,
+  SoportePreguntaTipo,
   SoporteProductoEstado,
   SoporteTareaEstado,
   SoporteTareaPrioridad,
@@ -291,6 +293,7 @@ export async function getHallazgosDeMarca(marcaId: string, filtro: FiltroHallazg
 
 export interface FiltroPreguntas {
   prioridad?: SoportePreguntaPrioridad;
+  tipo?: SoportePreguntaTipo;
   estado?: SoportePreguntaEstado;
   asignadoAUsuarioId?: string;
 }
@@ -303,6 +306,7 @@ export async function getPreguntasDeMarca(marcaId: string, filtro: FiltroPregunt
   return db.preguntas
     .filter((p) => p.marcaId === marcaId)
     .filter((p) => !filtro.prioridad || p.prioridad === filtro.prioridad)
+    .filter((p) => !filtro.tipo || tipoDePregunta(p) === filtro.tipo)
     .filter((p) => !filtro.estado || p.estado === filtro.estado)
     .filter((p) => !filtro.asignadoAUsuarioId || p.asignadoAUsuarioId === filtro.asignadoAUsuarioId)
     .map((p) => {

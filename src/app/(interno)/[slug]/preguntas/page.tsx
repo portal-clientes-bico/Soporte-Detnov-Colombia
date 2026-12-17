@@ -3,8 +3,8 @@ import { getDocumentosDeMarca, getMarcaPorSlug, getPreguntasDeMarca, getReferenc
 import { idiomaDeLaPeticion } from "@/lib/idioma-servidor";
 import { textoTraducido } from "@/lib/hilo";
 import { requiereTraduccion, traduccionVigente } from "@/lib/traduccion-preguntas";
-import { PREGUNTA_ESTADO_VALUES, PREGUNTA_ESTADOS, PREGUNTA_PRIORIDAD_VALUES, PREGUNTA_PRIORIDADES } from "@/lib/tipos";
-import type { SoportePreguntaEstado, SoportePreguntaPrioridad } from "@/lib/db";
+import { PREGUNTA_ESTADO_VALUES, PREGUNTA_ESTADOS, PREGUNTA_PRIORIDAD_VALUES, PREGUNTA_PRIORIDADES, PREGUNTA_TIPO_VALUES, PREGUNTA_TIPOS } from "@/lib/tipos";
+import type { SoportePreguntaEstado, SoportePreguntaPrioridad, SoportePreguntaTipo } from "@/lib/db";
 import PreguntasManager, { NuevaPreguntaForm } from "./preguntas-manager";
 
 export default async function PreguntasPage({
@@ -12,7 +12,7 @@ export default async function PreguntasPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ prioridad?: string; estado?: string; asignadoAUsuarioId?: string; referencia?: string }>;
+  searchParams: Promise<{ prioridad?: string; tipo?: string; estado?: string; asignadoAUsuarioId?: string; referencia?: string }>;
 }) {
   const { slug } = await params;
   const sp = await searchParams;
@@ -20,11 +20,12 @@ export default async function PreguntasPage({
   if (!marca) return null;
 
   const prioridadFiltro = sp.prioridad && PREGUNTA_PRIORIDAD_VALUES.includes(sp.prioridad as SoportePreguntaPrioridad) ? (sp.prioridad as SoportePreguntaPrioridad) : undefined;
+  const tipoFiltro = sp.tipo && PREGUNTA_TIPO_VALUES.includes(sp.tipo as SoportePreguntaTipo) ? (sp.tipo as SoportePreguntaTipo) : undefined;
   const estadoFiltro = sp.estado && PREGUNTA_ESTADO_VALUES.includes(sp.estado as SoportePreguntaEstado) ? (sp.estado as SoportePreguntaEstado) : undefined;
   const asignadoFiltro = sp.asignadoAUsuarioId || undefined;
 
   const [preguntas, referencias, usuarios, documentos] = await Promise.all([
-    getPreguntasDeMarca(marca.id, { prioridad: prioridadFiltro, estado: estadoFiltro, asignadoAUsuarioId: asignadoFiltro }),
+    getPreguntasDeMarca(marca.id, { prioridad: prioridadFiltro, tipo: tipoFiltro, estado: estadoFiltro, asignadoAUsuarioId: asignadoFiltro }),
     getReferenciasDeMarca(marca.id),
     getUsuarios(),
     getDocumentosDeMarca(marca.id),
@@ -64,6 +65,17 @@ export default async function PreguntasPage({
             </select>
           </div>
           <div>
+            <label className="block text-xs text-zinc-500 dark:text-zinc-400">Tipo</label>
+            <select name="tipo" defaultValue={tipoFiltro ?? ""} className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50">
+              <option value="">Todos</option>
+              {PREGUNTA_TIPO_VALUES.map((t) => (
+                <option key={t} value={t}>
+                  {PREGUNTA_TIPOS[t]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
             <label className="block text-xs text-zinc-500 dark:text-zinc-400">Estado</label>
             <select name="estado" defaultValue={estadoFiltro ?? ""} className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50">
               <option value="">Todos</option>
@@ -88,7 +100,7 @@ export default async function PreguntasPage({
           <button type="submit" className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
             Filtrar
           </button>
-          {(prioridadFiltro || estadoFiltro || asignadoFiltro || sp.referencia) && (
+          {(prioridadFiltro || tipoFiltro || estadoFiltro || asignadoFiltro || sp.referencia) && (
             <Link href={`/${slug}/preguntas`} className="text-sm text-zinc-500 underline hover:text-zinc-900 dark:hover:text-zinc-50">
               Limpiar
             </Link>
@@ -105,6 +117,7 @@ export default async function PreguntasPage({
               // Mismos filtros que la lista: el reporte trae exactamente las preguntas que se ven.
               const qs = new URLSearchParams();
               if (prioridadFiltro) qs.set("prioridad", prioridadFiltro);
+              if (tipoFiltro) qs.set("tipo", tipoFiltro);
               if (estadoFiltro) qs.set("estado", estadoFiltro);
               if (asignadoFiltro) qs.set("asignadoAUsuarioId", asignadoFiltro);
               if (sp.referencia) qs.set("referencia", sp.referencia);

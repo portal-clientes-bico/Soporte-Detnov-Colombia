@@ -13,6 +13,9 @@ import {
   PREGUNTA_ESTADO_VALUES,
   PREGUNTA_PRIORIDADES,
   PREGUNTA_PRIORIDAD_VALUES,
+  PREGUNTA_TIPOS,
+  PREGUNTA_TIPO_VALUES,
+  tipoDePregunta,
 } from "@/lib/tipos";
 import { nombreUsuarioActual } from "@/lib/usuario-actual";
 import type { IdiomaVista, MensajePregunta } from "@/lib/db";
@@ -43,6 +46,12 @@ const prioridadBadge: Record<string, string> = {
 /** Mismo criterio de tonos que estadoBadge en traducciones-manager.tsx: gris para un borrador
  * (todavia no esta lista para el equipo), azul mientras esta abierta, zinc oscuro una vez
  * cerrada. */
+/** Incongruencia de documentacion resalta en violeta; General va neutro. */
+const tipoBadge: Record<string, string> = {
+  GENERAL: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
+  INCONGRUENCIA_DOCUMENTACION: "bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300",
+};
+
 const estadoBadge: Record<string, string> = {
   BORRADOR: "bg-zinc-100 text-zinc-500 dark:bg-zinc-800/60 dark:text-zinc-400",
   ABIERTA: "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300",
@@ -298,7 +307,7 @@ function formatFechaHora(iso: string | null): string {
 }
 
 function valoresIniciales() {
-  return { prioridad: "MEDIA", asignadoAUsuarioId: "", titulo: "", contenido: "", autor: "" };
+  return { prioridad: "MEDIA", tipo: "GENERAL", asignadoAUsuarioId: "", titulo: "", contenido: "", autor: "" };
 }
 
 function CamposPregunta({
@@ -307,7 +316,7 @@ function CamposPregunta({
   usuarios,
   mostrarEstado,
 }: {
-  valores: { prioridad: string; asignadoAUsuarioId: string; titulo: string; contenido: string; autor: string; estado?: string };
+  valores: { prioridad: string; tipo: string; asignadoAUsuarioId: string; titulo: string; contenido: string; autor: string; estado?: string };
   onChange: (campo: string, valor: string) => void;
   usuarios: Usuario[];
   /** El estado solo se puede cambiar desde el formulario de edicion de una pregunta existente
@@ -316,7 +325,7 @@ function CamposPregunta({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <div className={`grid grid-cols-1 gap-3 ${mostrarEstado ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+      <div className={`grid grid-cols-1 gap-3 ${mostrarEstado ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
         {mostrarEstado && (
           <div>
             <label className="block text-sm text-zinc-600 dark:text-zinc-400">Estado</label>
@@ -335,6 +344,16 @@ function CamposPregunta({
             {PREGUNTA_PRIORIDAD_VALUES.map((p) => (
               <option key={p} value={p}>
                 {PREGUNTA_PRIORIDADES[p]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm text-zinc-600 dark:text-zinc-400">Tipo de pregunta</label>
+          <select value={valores.tipo} onChange={(e) => onChange("tipo", e.target.value)} className={inputClass}>
+            {PREGUNTA_TIPO_VALUES.map((t) => (
+              <option key={t} value={t}>
+                {PREGUNTA_TIPOS[t]}
               </option>
             ))}
           </select>
@@ -708,6 +727,7 @@ function PreguntaCard({
   const [valores, setValores] = useState({
     estado: pregunta.estado,
     prioridad: pregunta.prioridad,
+    tipo: tipoDePregunta(pregunta) as string,
     asignadoAUsuarioId: pregunta.asignadoAUsuarioId ?? "",
     titulo: pregunta.titulo,
     contenido: pregunta.contenido,
@@ -837,6 +857,7 @@ function PreguntaCard({
                 {textos.prioridad} {textos.prioridades[pregunta.prioridad]}
               </span>
               <span className={`rounded-full px-2 py-0.5 text-xs ${estadoBadge[pregunta.estado]}`}>{textos.estados[pregunta.estado]}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs ${tipoBadge[tipoDePregunta(pregunta)]}`}>{textos.tipos[tipoDePregunta(pregunta)]}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-xs ${pregunta.organizacion ? organizacionBadge[pregunta.organizacion] : SIN_ASIGNAR_BADGE}`}
                 title="Se consulta a partir del usuario asignado (campo 'Asignado a')"

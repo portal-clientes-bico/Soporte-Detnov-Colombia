@@ -16,6 +16,7 @@ import {
   ORGANIZACION_VALUES,
   PREGUNTA_ESTADO_VALUES,
   PREGUNTA_PRIORIDAD_VALUES,
+  PREGUNTA_TIPO_VALUES,
   PRODUCTO_ESTADO_VALUES,
   TAREA_ESTADO_VALUES,
   TAREA_PRIORIDAD_VALUES,
@@ -138,6 +139,8 @@ export const hallazgoPatchSchema = hallazgoSchema.omit({ marcaId: true }).partia
  */
 export const preguntaCamposSchema = z.object({
   prioridad: z.enum(PREGUNTA_PRIORIDAD_VALUES),
+  /** Opcional: al crear, si no viene, queda GENERAL (ver POST /api/preguntas). */
+  tipo: z.enum(PREGUNTA_TIPO_VALUES).optional(),
   /** Usuario a cargo de la pregunta; la Organizacion se consulta a partir de este usuario
    * (ver getPreguntasDeMarca), ya no se guarda en la pregunta. */
   asignadoAUsuarioId: textoOpcional(60),

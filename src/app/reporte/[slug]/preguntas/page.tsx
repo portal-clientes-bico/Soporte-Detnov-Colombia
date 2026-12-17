@@ -6,8 +6,8 @@ import { sesionActual } from "@/lib/sesion-actual";
 import { textoTraducido } from "@/lib/hilo";
 import { IDIOMA_VALUES, TEXTOS_PREGUNTA } from "@/lib/idioma";
 import { asegurarTraducciones, traduccionVigente } from "@/lib/traduccion-preguntas";
-import { DOCUMENTO_TIPOS, ORGANIZACIONES, PREGUNTA_ESTADOS, PREGUNTA_ESTADO_VALUES, PREGUNTA_PRIORIDADES, PREGUNTA_PRIORIDAD_VALUES, slugify } from "@/lib/tipos";
-import type { IdiomaVista, SoportePreguntaEstado, SoportePreguntaPrioridad, TraduccionPregunta } from "@/lib/db";
+import { DOCUMENTO_TIPOS, ORGANIZACIONES, PREGUNTA_ESTADOS, PREGUNTA_ESTADO_VALUES, PREGUNTA_PRIORIDADES, PREGUNTA_PRIORIDAD_VALUES, PREGUNTA_TIPOS, PREGUNTA_TIPO_VALUES, slugify } from "@/lib/tipos";
+import type { IdiomaVista, SoportePreguntaEstado, SoportePreguntaPrioridad, SoportePreguntaTipo, TraduccionPregunta } from "@/lib/db";
 import HiloMensajes from "../../../hilo-mensajes";
 import TextoEnriquecido from "../../../texto-enriquecido";
 import Imprimir from "../../imprimir";
@@ -17,7 +17,7 @@ import Imprimir from "../../imprimir";
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
-type Filtros = { prioridad?: string; estado?: string; asignadoAUsuarioId?: string; referencia?: string };
+type Filtros = { prioridad?: string; tipo?: string; estado?: string; asignadoAUsuarioId?: string; referencia?: string };
 type Pregunta = Awaited<ReturnType<typeof getPreguntasDeMarca>>[number];
 
 const ETIQUETA_IDIOMA: Record<IdiomaVista, string> = { es: "Español", en: "English", zh: "中文" };
@@ -35,7 +35,8 @@ function fecha(iso: string | null, locale = "es-CO"): string {
 function leerFiltros(sp: Filtros) {
   const prioridad = sp.prioridad && PREGUNTA_PRIORIDAD_VALUES.includes(sp.prioridad as SoportePreguntaPrioridad) ? (sp.prioridad as SoportePreguntaPrioridad) : undefined;
   const estado = sp.estado && PREGUNTA_ESTADO_VALUES.includes(sp.estado as SoportePreguntaEstado) ? (sp.estado as SoportePreguntaEstado) : undefined;
-  return { prioridad, estado, asignadoAUsuarioId: sp.asignadoAUsuarioId || undefined, referencia: sp.referencia || undefined };
+  const tipo = sp.tipo && PREGUNTA_TIPO_VALUES.includes(sp.tipo as SoportePreguntaTipo) ? (sp.tipo as SoportePreguntaTipo) : undefined;
+  return { prioridad, tipo, estado, asignadoAUsuarioId: sp.asignadoAUsuarioId || undefined, referencia: sp.referencia || undefined };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -73,6 +74,7 @@ export default async function ReportePreguntasPage({ params, searchParams }: { p
   const filtrosTexto = [
     filtros.estado && `Estado: ${PREGUNTA_ESTADOS[filtros.estado]}`,
     filtros.prioridad && `Prioridad: ${PREGUNTA_PRIORIDADES[filtros.prioridad]}`,
+    filtros.tipo && `Tipo: ${PREGUNTA_TIPOS[filtros.tipo]}`,
     filtros.asignadoAUsuarioId && `Asignado a: ${asignado ?? "—"}`,
     filtros.referencia && `Producto: ${filtros.referencia}`,
   ].filter(Boolean);

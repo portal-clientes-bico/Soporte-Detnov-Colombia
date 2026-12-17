@@ -63,6 +63,7 @@ export type SoporteEstadoTraduccion = "BORRADOR" | "EN_REVISION" | "APROBADO";
 export type SoporteHallazgoTipo = "REGLA" | "DISCREPANCIA" | "PENDIENTE" | "HALLAZGO";
 export type SoporteHallazgoEstado = "ABIERTO" | "RESUELTO";
 export type SoportePreguntaPrioridad = "CRITICA" | "ALTA" | "MEDIA" | "BAJA";
+export type SoportePreguntaTipo = "GENERAL" | "INCONGRUENCIA_DOCUMENTACION";
 export type SoportePreguntaEstado = "BORRADOR" | "ABIERTA" | "CERRADA";
 /** Organizacion a la que pertenece un usuario. La "Organizacion" de una pregunta ya no se
  * elige a mano: se consulta a partir del usuario asignado (ver Pregunta.asignadoAUsuarioId
@@ -190,6 +191,9 @@ export interface Pregunta {
   id: string;
   marcaId: string;
   prioridad: SoportePreguntaPrioridad;
+  /** Tipo de pregunta. Las preguntas anteriores a este campo no lo tienen y cuentan como
+   * GENERAL (ver tipoDePregunta en tipos.ts). */
+  tipo?: SoportePreguntaTipo;
   /** Usuario a cargo de la pregunta (id de Usuario). La "Organizacion" que se muestra en la
    * UI ya no se guarda aqui: se consulta desde este usuario (ver getPreguntasDeMarca). */
   asignadoAUsuarioId: string | null;

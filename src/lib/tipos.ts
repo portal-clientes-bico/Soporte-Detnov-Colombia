@@ -13,6 +13,7 @@ import type {
   SoporteOrganizacion,
   SoportePreguntaEstado,
   SoportePreguntaPrioridad,
+  SoportePreguntaTipo,
   SoporteProductoEstado,
   SoporteTareaEstado,
   SoporteTareaPrioridad,
@@ -265,6 +266,19 @@ export const PREGUNTA_ESTADOS: Record<SoportePreguntaEstado, string> = {
 };
 
 export const PREGUNTA_ESTADO_VALUES = Object.keys(PREGUNTA_ESTADOS) as SoportePreguntaEstado[];
+
+/** Tipo de pregunta; GENERAL es el valor por defecto. */
+export const PREGUNTA_TIPOS: Record<SoportePreguntaTipo, string> = {
+  GENERAL: "General",
+  INCONGRUENCIA_DOCUMENTACION: "Incongruencia Documentación",
+};
+
+export const PREGUNTA_TIPO_VALUES = Object.keys(PREGUNTA_TIPOS) as SoportePreguntaTipo[];
+
+/** Las preguntas creadas antes de existir el campo no lo tienen: cuentan como GENERAL. */
+export function tipoDePregunta(p: { tipo?: SoportePreguntaTipo | null }): SoportePreguntaTipo {
+  return p.tipo ?? "GENERAL";
+}
 
 export const INSTRUCTIVO_TIPOS: Record<SoporteInstructivoTipo, string> = {
   INSTRUCTIVO: "Instructivo",

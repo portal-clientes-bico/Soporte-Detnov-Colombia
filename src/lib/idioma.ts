@@ -1,4 +1,4 @@
-import type { IdiomaVista, SoportePreguntaEstado, SoportePreguntaPrioridad } from "@/lib/db";
+import type { IdiomaVista, SoportePreguntaEstado, SoportePreguntaPrioridad, SoportePreguntaTipo } from "@/lib/db";
 
 /** Cookie con el idioma elegido momentaneamente en las banderas del encabezado (no es secreta:
  * la lee el servidor y la escribe el navegador). Guarda "<usuarioId>:<idioma>" para que, si
@@ -42,6 +42,7 @@ export const TEXTOS_PREGUNTA: Record<
   {
     prioridad: string;
     prioridades: Record<SoportePreguntaPrioridad, string>;
+    tipos: Record<SoportePreguntaTipo, string>;
     estados: Record<SoportePreguntaEstado, string>;
     pregunto: string;
     cerrada: string;
@@ -60,6 +61,7 @@ export const TEXTOS_PREGUNTA: Record<
   es: {
     prioridad: "Prioridad",
     prioridades: { CRITICA: "Crítico", ALTA: "Alta", MEDIA: "Media", BAJA: "Baja" },
+    tipos: { GENERAL: "General", INCONGRUENCIA_DOCUMENTACION: "Incongruencia Documentación" },
     estados: { BORRADOR: "Borrador", ABIERTA: "Abierta", CERRADA: "Cerrada" },
     pregunto: "Preguntó",
     cerrada: "Cerrada",
@@ -77,6 +79,7 @@ export const TEXTOS_PREGUNTA: Record<
   en: {
     prioridad: "Priority",
     prioridades: { CRITICA: "Critical", ALTA: "High", MEDIA: "Medium", BAJA: "Low" },
+    tipos: { GENERAL: "General", INCONGRUENCIA_DOCUMENTACION: "Documentation inconsistency" },
     estados: { BORRADOR: "Draft", ABIERTA: "Open", CERRADA: "Closed" },
     pregunto: "Asked by",
     cerrada: "Closed",
@@ -94,6 +97,7 @@ export const TEXTOS_PREGUNTA: Record<
   zh: {
     prioridad: "优先级",
     prioridades: { CRITICA: "紧急", ALTA: "高", MEDIA: "中", BAJA: "低" },
+    tipos: { GENERAL: "一般", INCONGRUENCIA_DOCUMENTACION: "文档不一致" },
     estados: { BORRADOR: "草稿", ABIERTA: "待处理", CERRADA: "已关闭" },
     pregunto: "提问人",
     cerrada: "关闭于",
